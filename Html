@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Wizardy Studio — разработка игр и сайтов</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            transition: background-color 0.3s ease, border-color 0.3s ease, color 0.2s ease, box-shadow 0.3s ease;
+        }
+
+        :root {
+            --bg: #0a0c12;
+            --card-bg: rgba(15, 18, 30, 0.85);
+            --text: #edf2ff;
+            --text-secondary: #cfddf5;
+            --text-muted: #94a3b8;
+            --border: rgba(139, 92, 246, 0.3);
+            --accent: #818cf8;
+            --accent-glow: rgba(129, 140, 248, 0.2);
+            --btn-primary-bg: linear-gradient(95deg, #1e1a3a, #0f172a);
+            --btn-secondary-bg: linear-gradient(95deg, #1a1a2e, #0a0a1a);
+            --btn-border: #3b82f6;
+            --code-bg: #0b0e1a;
+            --badge-bg: rgba(99, 102, 241, 0.2);
+            --tab-active: #5a4a7a;
+            --tab-inactive: #2a2a3a;
+        }
+
+        body.light {
+            --bg: #f0f4fa;
+            --card-bg: rgba(255, 255, 255, 0.85);
+            --text: #1e1b3a;
+            --text-secondary: #2d3a5e;
+            --text-muted: #5b6e8c;
+            --border: rgba(99, 102, 241, 0.4);
+            --accent: #6366f1;
+            --accent-glow: rgba(99, 102, 241, 0.1);
+            --btn-primary-bg: linear-gradient(95deg, #e0e7ff, #c7d2fe);
+            --btn-secondary-bg: linear-gradient(95deg, #f1f5f9, #e2e8f0);
+            --btn-border: #6366f1;
+            --code-bg: #eef2ff;
+            --badge-bg: rgba(99, 102, 241, 0.15);
+            --tab-active: #a78bfa;
+            --tab-inactive: #cbd5e1;
+        }
+
+        body {
+            background: var(--bg);
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, sans-serif;
+            color: var(--text);
+            padding: 20px 16px 48px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(25px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-6px); }
+            100% { transform: translateY(0px); }
+        }
+
+        .card {
+            background: var(--card-bg);
+            backdrop-filter: blur(12px);
+            border-radius: 40px;
+            padding: 24px 22px;
+            margin-bottom: 20px;
+            border: 1px solid var(--border);
+            box-shadow: 0 12px 28px -8px rgba(0,0,0,0.3);
+            animation: fadeInUp 0.5s ease forwards;
+            opacity: 0;
+        }
+
+        .card:nth-child(1) { animation-delay: 0.05s; }
+        .card:nth-child(2) { animation-delay: 0.1s; }
+        .card:nth-child(3) { animation-delay: 0.15s; }
+        .card:nth-child(4) { animation-delay: 0.2s; }
+        .card:nth-child(5) { animation-delay: 0.25s; }
+
+        .header {
+            text-align: center;
+            margin-bottom: 10px;
+        }
+
+        .logo-icon {
+            font-size: 68px;
+            margin-bottom: 8px;
+            animation: float 3s ease-in-out infinite;
+            display: inline-block;
+        }
+
+        h1 {
+            font-size: 32px;
+            font-weight: 800;
+            background: linear-gradient(125deg, #c084fc, #818cf8, #60a5fa);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .badge {
+            background: var(--badge-bg);
+            display: inline-block;
+            padding: 6px 14px;
+            border-radius: 40px;
+            font-size: 12px;
+            margin-top: 12px;
+            color: var(--accent);
+            border: 0.5px solid var(--border);
+        }
+
+        /* Табы */
+        .tabs {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 20px;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 8px;
+        }
+        .tab {
+            flex: 1;
+            text-align: center;
+            padding: 12px 0;
+            font-weight: 600;
+            font-size: 18px;
+            cursor: pointer;
+            border-radius: 32px;
+            transition: all 0.2s ease;
+            background: var(--tab-inactive);
+            color: var(--text-muted);
+        }
+        .tab.active {
+            background: var(--tab-active);
+            color: white;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        }
+        .tab-content {
+            display: none;
+            animation: fadeInUp 0.3s ease;
+        }
+        .tab-content.active {
+            display: block;
+        }
+
+        /* Новости */
+        .news-item {
+            background: rgba(0,0,0,0.2);
+            border-radius: 28px;
+            padding: 18px;
+            margin-bottom: 16px;
+            border-left: 4px solid var(--accent);
+        }
+        .news-date {
+            font-size: 12px;
+            color: var(--accent);
+            margin-bottom: 8px;
+        }
+        .news-title {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+        .news-text {
+            font-size: 14px;
+            color: var(--text-secondary);
+            line-height: 1.4;
+        }
+
+        /* Голосование */
+        .vote-option {
+            background: rgba(0,0,0,0.2);
+            border-radius: 28px;
+            padding: 16px;
+            margin-bottom: 16px;
+            cursor: pointer;
+            transition: transform 0.2s, background 0.2s;
+        }
+        .vote-option:hover {
+            transform: translateX(6px);
+            background: var(--accent-glow);
+        }
+        .vote-header {
+            display: flex;
+            justify-content: space-between;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        .vote-name {
+            font-size: 18px;
+        }
+        .vote-percent {
+            color: var(--accent);
+        }
+        .vote-bar {
+            height: 12px;
+            background: var(--tab-inactive);
+            border-radius: 20px;
+            overflow: hidden;
+        }
+        .vote-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent), #c084fc);
+            width: 0%;
+            border-radius: 20px;
+            transition: width 0.4s ease;
+        }
+        .vote-total {
+            text-align: center;
+            font-size: 13px;
+            color: var(--text-muted);
+            margin-top: 16px;
+        }
+
+        .section-title {
+            font-size: 20px;
+            font-weight: 640;
+            margin-bottom: 18px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .desc-text {
+            font-size: 15.5px;
+            line-height: 1.5;
+            color: var(--text-secondary);
+            margin-bottom: 16px;
+        }
+
+        .service-item {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            background: rgba(0,0,0,0.2);
+            padding: 12px 16px;
+            border-radius: 28px;
+            margin-bottom: 12px;
+            border: 0.5px solid var(--border);
+            transition: transform 0.2s ease, background 0.2s;
+        }
+        .service-item:hover {
+            transform: translateX(6px);
+            background: var(--accent-glow);
+        }
+
+        .tg-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            padding: 16px 20px;
+            border-radius: 60px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 18px;
+            transition: transform 0.2s ease, box-shadow 0.2s;
+            border: 1px solid;
+            margin-bottom: 12px;
+        }
+        .tg-btn:hover {
+            transform: scale(0.98);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        }
+        .tg-btn-primary {
+            background: var(--btn-primary-bg);
+            color: var(--text);
+            border-color: var(--btn-border);
+        }
+        .tg-btn-secondary {
+            background: var(--btn-secondary-bg);
+            color: var(--accent);
+            border-color: var(--accent);
+        }
+
+        .theme-btn {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: var(--card-bg);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--border);
+            border-radius: 60px;
+            padding: 14px 18px;
+            font-size: 24px;
+            cursor: pointer;
+            z-index: 1000;
+            transition: transform 0.2s;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+        .theme-btn:hover {
+            transform: scale(1.05);
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 28px;
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+        hr {
+            width: 40px;
+            margin: 0 auto 12px;
+            opacity: 0.3;
+            border-color: var(--border);
+        }
+        a {
+            text-decoration: none;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="card">
+        <div class="header">
+            <div class="logo-icon">🧙‍♂️✨</div>
+            <h1>Wizardy Studio</h1>
+            <div class="badge">✦ разработка игр / сайтов ✦</div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="tabs">
+            <div class="tab active" data-tab="news">📰 Новости</div>
+            <div class="tab" data-tab="vote">🗳 Голосование</div>
+            <div class="tab" data-tab="about">🪄 О студии</div>
+        </div>
+
+        <!-- Вкладка Новости -->
+        <div id="news" class="tab-content active">
+            <div class="section-title"><span>📰</span> История создания сайта</div>
+            <div class="news-item">
+                <div class="news-date">27 марта 2026</div>
+                <div class="news-title">🎉 Сайт Wizardy Studio запущен!</div>
+                <div class="news-text">Сегодня открылся официальный сайт студии. Теперь у нас есть своё пространство в интернете. Добавлены анимации, тёмная/светлая тема, кнопки на Telegram-каналы.</div>
+            </div>
+            <div class="news-item">
+                <div class="news-date">28 марта 2026</div>
+                <div class="news-title">✨ Добавлены новости и голосование</div>
+                <div class="news-text">На сайте появился раздел новостей и интерактивное голосование. Теперь вы можете влиять на то, чем займётся студия! Голосуйте за читы, улучшения или предлагайте свои идеи.</div>
+            </div>
+            <div class="news-item">
+                <div class="news-date">Скоро</div>
+                <div class="news-title">🚀 Планы на будущее</div>
+                <div class="news-text">По результатам голосования мы начнём работу над выбранным проектом. Следите за новостями в Telegram-канале!</div>
+            </div>
+        </div>
+
+        <!-- Вкладка Голосование -->
+        <div id="vote" class="tab-content">
+            <div class="section-title"><span>🗳</span> Выбери, что создавать</div>
+            <div id="voteOptions">
+                <div class="vote-option" data-vote="0">
+                    <div class="vote-header">
+                        <span class="vote-name">🐱 Чит на «Три Кота»</span>
+                        <span class="vote-percent" id="percent0">0%</span>
+                    </div>
+                    <div class="vote-bar"><div class="vote-fill" id="fill0" style="width:0%"></div></div>
+                </div>
+                <div class="vote-option" data-vote="1">
+                    <div class="vote-header">
+                        <span class="vote-name">🌐 Улучшение сайта</span>
+                        <span class="vote-percent" id="percent1">0%</span>
+                    </div>
+                    <div class="vote-bar"><div class="vote-fill" id="fill1" style="width:0%"></div></div>
+                </div>
+                <div class="vote-option" data-vote="2">
+                    <div class="vote-header">
+                        <span class="vote-name">💡 Другой вариант (в Telegram)</span>
+                        <span class="vote-percent" id="percent2">0%</span>
+                    </div>
+                    <div class="vote-bar"><div class="vote-fill" id="fill2" style="width:0%"></div></div>
+                </div>
+            </div>
+            <div class="vote-total" id="voteTotal">Всего голосов: 0</div>
+            <div class="desc-text" style="margin-top: 16px; text-align: center; font-size: 13px;">
+                👆 Нажми на вариант, чтобы проголосовать. Голос сохраняется и учитывается!
+            </div>
+        </div>
+
+        <!-- Вкладка О студии -->
+        <div id="about" class="tab-content">
+            <div class="section-title"><span>🪄</span> О нас</div>
+            <div class="desc-text">
+                Wizardy Studio — команда разработчиков игр и современных сайтов. Создаём цифровые продукты с душой и вниманием к деталям.
+            </div>
+            <div class="desc-text">
+                В нашем Telegram-канале — анонсы проектов, технические инсайты, новости разработки.
+            </div>
+            <div class="service-item">
+                <div class="service-icon">🎮</div>
+                <div>
+                    <div class="service-text">Разработка игр</div>
+                    <div class="service-desc">Unity, Unreal Engine, Godot — от прототипов до релиза</div>
+                </div>
+            </div>
+            <div class="service-item">
+                <div class="service-icon">💻</div>
+                <div>
+                    <div class="service-text">Веб-разработка</div>
+                    <div class="service-desc">Сайты, лендинги, админ-панели, веб-сервисы</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="section-title"><span>📱</span> Наши каналы</div>
+        <a href="https://t.me/WizardyStudio" class="tg-btn tg-btn-primary" target="_blank" rel="noopener noreferrer">
+            🧙 Wizardy Studio
+        </a>
+        <a href="https://t.me/begemotikstudio" class="tg-btn tg-btn-secondary" target="_blank" rel="noopener noreferrer">
+            🦛 Begemotik Studio
+        </a>
+        <div class="desc-text" style="margin-top: 14px; text-align: center; font-size: 13px;">
+            Подписывайся, чтобы следить за разработкой
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="section-title"><span>📌</span> Сотрудничество</div>
+        <div class="desc-text">
+            По вопросам совместных проектов, рекламы и партнёрства — пишите в Telegram.
+        </div>
+        <div class="code-block" style="background: var(--code-bg); border-radius: 28px; padding: 12px 16px; text-align: center; font-family: monospace; font-size: 14px; border: 0.5px solid var(--border);">
+            ✦ @begemotikstudio — менеджер партнёрств ✦
+        </div>
+    </div>
+
+    <div class="footer">
+        <hr>
+        Wizardy Studio • разработка игр и сайтов • 2026
+    </div>
+</div>
+
+<button class="theme-btn" id="themeToggle" aria-label="Сменить тему">🌙</button>
+
+<script>
+    // Переключение темы
+    const themeToggle = document.getElementById('themeToggle');
+    let isDark = true;
+    themeToggle.addEventListener('click', () => {
+        if (isDark) {
+            document.body.classList.add('light');
+            themeToggle.textContent = '☀️';
+            isDark = false;
+        } else {
+            document.body.classList.remove('light');
+            themeToggle.textContent = '🌙';
+            isDark = true;
+        }
+    });
+
+    // Переключение вкладок
+    const tabs = document.querySelectorAll('.tab');
+    const contents = {
+        news: document.getElementById('news'),
+        vote: document.getElementById('vote'),
+        about: document.getElementById('about')
+    };
+
+    tabs.forEach(tab => {
+        tab.addEventListener('click', () => {
+            const tabName = tab.getAttribute('data-tab');
+            tabs.forEach(t => t.classList.remove('active'));
+            tab.classList.add('active');
+            Object.keys(contents).forEach(key => {
+                contents[key].classList.remove('active');
+            });
+            contents[tabName].classList.add('active');
+        });
+    });
+
+    // Голосование с процентами (localStorage)
+    let votes = [0, 0, 0];
+
+    function loadVotes() {
+        const saved = localStorage.getItem('wizardy_votes');
+        if (saved) {
+            votes = JSON.parse(saved);
+        } else {
+            votes = [0, 0, 0];
+        }
+        updateVoteDisplay();
+    }
+
+    function saveVotes() {
+        localStorage.setItem('wizardy_votes', JSON.stringify(votes));
+        updateVoteDisplay();
+    }
+
+    function updateVoteDisplay() {
+        const total = votes.reduce((a, b) => a + b, 0);
+        document.getElementById('voteTotal').innerText = `Всего голосов: ${total}`;
+        
+        for (let i = 0; i < votes.length; i++) {
+            const percent = total === 0 ? 0 : Math.round((votes[i] / total) * 100);
+            document.getElementById(`percent${i}`).innerText = `${percent}%`;
+            document.getElementById(`fill${i}`).style.width = `${percent}%`;
+        }
+    }
+
+    function addVote(index) {
+        const userVote = localStorage.getItem('wizardy_user_vote');
+        if (userVote !== null) {
+            alert('Вы уже голосовали! Каждый может проголосовать только один раз.');
+            return;
+        }
+        votes[index]++;
+        localStorage.setItem('wizardy_user_vote', index);
+        saveVotes();
+        alert('Спасибо за голос! Результаты обновлены.');
+    }
+
+    document.querySelectorAll('.vote-option').forEach(option => {
+        option.addEventListener('click', (e) => {
+            const voteIndex = parseInt(option.getAttribute('data-vote'));
+            addVote(voteIndex);
+        });
+    });
+
+    loadVotes();
+</script>
+</body>
+</html>
